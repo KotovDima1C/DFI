@@ -195,14 +195,32 @@
   .note { color: var(--ink-soft); font-size: 16px; max-width: 48em; }
   .note a { color: var(--accent); }
 
-  /* ---------- Скриншоты ---------- */
+  /* ---------- Скриншоты: в рамке окна 1С ---------- */
   .screenshots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 8px; }
-  .screenshots img {
-    width: 100%; border-radius: 10px; border: 1px solid var(--line);
-    display: block; transition: transform .2s, border-color .2s;
+  .screenshots figure { margin: 0; }
+  .win {
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 16px 40px -16px rgba(0,0,0,.6);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
   }
-  .screenshots img:hover { transform: scale(1.02); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-  .screenshots figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+  .win:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    box-shadow: 0 24px 48px -16px rgba(0,0,0,.7), 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .win-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #2D2B4A; border-bottom: 1px solid #3D3A5E;
+  }
+  .win-bar .dots { display: flex; gap: 5px; }
+  .win-bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: #3D3A5E; }
+  .win-bar .title {
+    font: 500 11px/1 var(--mono); color: #7A6FAA;
+    flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .win img { width: 100%; display: block; }
+  .screenshots figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 8px; padding-left: 2px; }
 
   /* ---------- Needs ---------- */
   .needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
@@ -334,20 +352,32 @@
     <div style="margin-top: 56px;">
       <h2>Как выглядит результат</h2>
       <div class="screenshots">
-        <figure style="margin:0">
-          <img src="images/01-quick-start.jpg" alt="Быстрый старт: группа с двумя полями и кнопкой" loading="lazy" width="600" height="300">
+        <figure>
+          <div class="win">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Форма обработки · 1С:Предприятие</span></div>
+            <img src="images/01-quick-start.jpg" alt="Быстрый старт: группа с двумя полями и кнопкой" loading="lazy" width="600" height="300">
+          </div>
           <figcaption>Быстрый старт — группа, поля, кнопка</figcaption>
         </figure>
-        <figure style="margin:0">
-          <img src="images/07-dynamic-list.jpg" alt="Динамический список с колонками" loading="lazy" width="600" height="300">
+        <figure>
+          <div class="win">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Номенклатура · Динамический список</span></div>
+            <img src="images/07-dynamic-list.jpg" alt="Динамический список с колонками" loading="lazy" width="600" height="300">
+          </div>
           <figcaption>Динамический список одним вызовом</figcaption>
         </figure>
-        <figure style="margin:0">
-          <img src="images/03-groups-and-pages.jpg" alt="Группы и вкладки" loading="lazy" width="600" height="300">
+        <figure>
+          <div class="win">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Форма · Группы и страницы</span></div>
+            <img src="images/03-groups-and-pages.jpg" alt="Группы и вкладки" loading="lazy" width="600" height="300">
+          </div>
           <figcaption>Группы и страницы (вкладки)</figcaption>
         </figure>
-        <figure style="margin:0">
-          <img src="images/10-dropdown-and-switch.jpg" alt="Выпадающий список и переключатель" loading="lazy" width="600" height="300">
+        <figure>
+          <div class="win">
+            <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Форма · Выбор значения</span></div>
+            <img src="images/10-dropdown-and-switch.jpg" alt="Выпадающий список и переключатель" loading="lazy" width="600" height="300">
+          </div>
           <figcaption>Выпадающий список и переключатель</figcaption>
         </figure>
       </div>
