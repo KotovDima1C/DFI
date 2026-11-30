@@ -219,7 +219,37 @@
     font: 500 11px/1 var(--mono); color: #7A6FAA;
     flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .win img { width: 100%; display: block; }
+  /* Форма 1С «Такси», нарисованная на HTML */
+  .f1c {
+    background: #FFF; color: #333; padding: 14px 16px 16px; min-height: 220px;
+    font: 13px/1.3 Arial, "Segoe UI", sans-serif;
+  }
+  .f1c .cap { color: #4A8B3A; font-size: 14px; margin: 0 0 10px; padding-bottom: 4px; border-bottom: 1px solid #DDE8D8; }
+  .f1c .row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .f1c .lbl { color: #555; width: 96px; flex: none; }
+  .f1c .inp { flex: 1; height: 24px; border: 1px solid #B7B7B7; border-radius: 2px; background: #FFF; padding: 0 6px; display: flex; align-items: center; color: #222; }
+  .f1c .inp.dd { justify-content: space-between; }
+  .f1c .inp.dd::after { content: "▾"; color: #777; }
+  .f1c .btn1c { display: inline-block; padding: 4px 14px; border: 1px solid #ADADAD; border-radius: 3px; background: linear-gradient(#FFF, #E6E6E6); color: #333; }
+  .f1c .btn1c.def { background: linear-gradient(#FFE9A0, #FCCF4D); border-color: #D7A92A; font-weight: bold; }
+  .f1c .rb { display: inline-flex; align-items: center; gap: 5px; margin-right: 14px; }
+  .f1c .rb i { width: 13px; height: 13px; border: 1px solid #8C8C8C; border-radius: 50%; background: #FFF; }
+  .f1c .rb i.on { background: radial-gradient(#3B7DD8 35%, #FFF 40%); }
+  .f1c .chk i { border-radius: 2px; }
+  .f1c .chk i.on { background: #FFF; position: relative; }
+  .f1c .chk i.on::after { content: "✓"; position: absolute; top: -3px; left: 1px; font-size: 12px; color: #2E7D32; }
+  .f1c .tabs { display: flex; gap: 2px; border-bottom: 1px solid #C8C8C8; margin-bottom: 10px; }
+  .f1c .tabs span { padding: 5px 12px; border: 1px solid transparent; border-bottom: 0; color: #555; border-radius: 3px 3px 0 0; }
+  .f1c .tabs span.on { border-color: #C8C8C8; background: #FFF; color: #222; margin-bottom: -1px; }
+  .f1c .cols { display: flex; gap: 14px; }
+  .f1c .cols > div { flex: 1; min-width: 0; }
+  .f1c .bar1c { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .f1c .search { margin-left: auto; width: 110px; height: 22px; border: 1px solid #B7B7B7; border-radius: 2px; color: #999; padding: 0 6px; display: flex; align-items: center; font-size: 12px; }
+  .f1c table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .f1c th { background: #F2F2F2; color: #555; font-weight: normal; text-align: left; padding: 4px 6px; border: 1px solid #DADADA; }
+  .f1c td { padding: 4px 6px; border-bottom: 1px solid #EEE; border-left: 1px solid #F3F3F3; white-space: nowrap; }
+  .f1c tr.sel td { background: #FCE9B3; }
+  .f1c td.n { color: #888; font-family: Consolas, monospace; font-size: 12px; }
   .screenshots figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 8px; padding-left: 2px; }
 
   /* ---------- Needs ---------- */
@@ -355,28 +385,58 @@
         <figure>
           <div class="win">
             <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Форма обработки · 1С:Предприятие</span></div>
-            <img src="images/01-quick-start.jpg" alt="Быстрый старт: группа с двумя полями и кнопкой" loading="lazy" width="600" height="300">
+            <div class="f1c" role="img" aria-label="Быстрый старт: группа с полем, переключателем и кнопкой">
+              <p class="cap">Дополнительно</p>
+              <div class="row"><span class="lbl">Комментарий:</span><span class="inp">Срочная поставка</span></div>
+              <div class="row"><span class="lbl">Срочно:</span><span><span class="rb"><i class="on"></i>Да</span><span class="rb"><i></i>Нет</span></span></div>
+              <div class="row" style="margin-top:16px"><span class="btn1c def">Проверить</span></div>
+            </div>
           </div>
           <figcaption>Быстрый старт — группа, поля, кнопка</figcaption>
         </figure>
         <figure>
           <div class="win">
             <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Номенклатура · Динамический список</span></div>
-            <img src="images/07-dynamic-list.jpg" alt="Динамический список с колонками" loading="lazy" width="600" height="300">
+            <div class="f1c" role="img" aria-label="Динамический список номенклатуры">
+              <div class="bar1c"><span class="btn1c def">Создать</span><span class="btn1c">Ещё ▾</span><span class="search">Поиск (Ctrl+F)</span></div>
+              <table>
+                <tr><th style="width:84px">Код</th><th>Наименование</th></tr>
+                <tr class="sel"><td class="n">000000004</td><td>Винт потайной</td></tr>
+                <tr><td class="n">000000001</td><td>Гвозди 100 мм</td></tr>
+                <tr><td class="n">000000003</td><td>Кисть малярная</td></tr>
+                <tr><td class="n">000000006</td><td>Краска белая</td></tr>
+                <tr><td class="n">000000002</td><td>Саморезы 4×40</td></tr>
+                <tr><td class="n">000000005</td><td>Шпатлевка финишная</td></tr>
+              </table>
+            </div>
           </div>
           <figcaption>Динамический список одним вызовом</figcaption>
         </figure>
         <figure>
           <div class="win">
             <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Форма · Группы и страницы</span></div>
-            <img src="images/03-groups-and-pages.jpg" alt="Группы и вкладки" loading="lazy" width="600" height="300">
+            <div class="f1c" role="img" aria-label="Горизонтальная группа и группа страниц с вкладками">
+              <div class="cols">
+                <div><p class="cap">Основное</p><div class="row"><span class="inp">Иванов И. И.</span></div></div>
+                <div><p class="cap">Контакты</p><div class="row"><span class="inp">+7 900 123-45-67</span></div></div>
+              </div>
+              <div class="tabs"><span class="on">Основное</span><span>Дополнительно</span><span>История</span></div>
+              <div class="row"><span class="lbl">Организация:</span><span class="inp dd">ООО «Ромашка»</span></div>
+              <div class="row"><span class="lbl">Активен:</span><span class="rb chk"><i class="on"></i>Да</span></div>
+            </div>
           </div>
           <figcaption>Группы и страницы (вкладки)</figcaption>
         </figure>
         <figure>
           <div class="win">
             <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span class="title">Форма · Выбор значения</span></div>
-            <img src="images/10-dropdown-and-switch.jpg" alt="Выпадающий список и переключатель" loading="lazy" width="600" height="300">
+            <div class="f1c" role="img" aria-label="Выпадающий список и переключатель">
+              <p class="cap">Параметры отбора</p>
+              <div class="row"><span class="lbl">Статус:</span><span class="inp dd">В работе</span></div>
+              <div class="row"><span class="lbl">Приоритет:</span><span><span class="rb"><i></i>Низкий</span><span class="rb"><i class="on"></i>Средний</span><span class="rb"><i></i>Высокий</span></span></div>
+              <div class="row"><span class="lbl">Период:</span><span class="inp dd">Текущий месяц</span></div>
+              <div class="row" style="margin-top:16px"><span class="btn1c def">Применить</span><span class="btn1c">Отмена</span></div>
+            </div>
           </div>
           <figcaption>Выпадающий список и переключатель</figcaption>
         </figure>
