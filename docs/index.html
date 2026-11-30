@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DFI — элемент формы 1С одним вызовом</title>
+<meta name="description" content="DFI — библиотека для программного создания элементов управляемых форм 1С. Вместо десятка строк на каждый элемент — один вызов.">
+<meta property="og:title" content="DFI — элемент формы 1С одним вызовом">
+<meta property="og:description" content="Библиотека для управляемых форм 1С. Поля, группы, таблицы и динамические списки — один вызов вместо десяти.">
+<meta property="og:image" content="https://kotovdima1c.github.io/DFI/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DFI: BSL-код с вызовами ДФИ.СздПоле и рядом готовая форма 1С">
+<meta property="og:url" content="https://kotovdima1c.github.io/DFI/">
+<meta property="og:site_name" content="DFI">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kotovdima1c.github.io/DFI/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F5A623'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='700' font-family='monospace' text-anchor='middle' fill='%2312102A'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /* Палитра: Midnight Indigo + Gold. Метафора: глубокий космос с янтарными огнями. */
+  :root {
+    --bg:       #12102A;
+    --bg-alt:   #0E0C22;
+    --bg-card:  #1A1836;
+    --line:     #2A2650;
+    --ink:      #F0EBF8;
+    --ink-soft: #9B8EC4;
+    --accent:   #F5A623;
+    --accent-glow: rgba(245, 166, 35, .18);
+    --hero-bg:  #0C0A1E;
+    --hero-line:#221E42;
+    --hero-text:#D4C8F0;
+    --hero-sub: #6A5F9A;
+    --keyword:  #C49BFF;
+    --string:   #F5A623;
+    --func:     #7EB8F7;
+    --comment:  #5C5486;
+
+    --display: "Manrope", "Segoe UI", sans-serif;
+    --body:    "Manrope", "Segoe UI", sans-serif;
+    --mono:    "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font: 400 18px/1.6 var(--body); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  h1 { font-size: clamp(36px, 5.6vw, 68px); line-height: 1.04; }
+  h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; margin-bottom: 32px; }
+
+  /* ---------- Шапка ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent; transition: border-color .2s ease;
+  }
+  .topbar.scrolled { border-bottom-color: var(--line); }
+  .top { display: flex; align-items: center; justify-content: space-between; height: 66px; }
+  .mark { font: 800 20px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .mark span { color: var(--accent); }
+  .top nav { display: flex; gap: 24px; align-self: stretch; font-size: 15px; font-weight: 500; }
+  .top nav a {
+    display: flex; align-items: center; color: var(--ink-soft); text-decoration: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s, border-color .15s;
+  }
+  .top nav a:hover { color: var(--ink); }
+  .top nav a.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+  /* ---------- Первый экран ---------- */
+  .hero { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 56px; align-items: center; padding: 72px 0 96px; }
+  .lede { font-size: 20px; color: var(--ink-soft); margin: 24px 0 34px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 10px;
+    background: var(--accent); color: #12102A; font: 700 17px/1 var(--body); text-decoration: none;
+    box-shadow: 0 8px 28px -8px rgba(245, 166, 35, .5);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px -8px rgba(245, 166, 35, .6); }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px; padding: 15px 22px; border-radius: 10px;
+    border: 1.5px solid var(--line); color: var(--ink-soft); font: 500 16px/1 var(--body); text-decoration: none;
+    transition: border-color .15s, color .15s;
+  }
+  .btn-ghost:hover { border-color: var(--ink-soft); color: var(--ink); }
+  .cta small { font: 400 13px/1.5 var(--mono); color: var(--ink-soft); }
+
+  /* ---------- Герой: анимированный BSL-редактор ---------- */
+  .shot-zone { position: relative; min-width: 0; }
+  .shot {
+    background: var(--hero-bg);
+    border: 1.5px solid var(--hero-line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(245,166,35,.06);
+  }
+  .shot-bar {
+    display: flex; align-items: center; gap: 8px; padding: 14px 18px;
+    border-bottom: 1.5px solid var(--hero-line); background: rgba(255,255,255,.025);
+  }
+  .shot-bar i { width: 11px; height: 11px; border-radius: 50%; }
+  .shot-bar i:nth-child(1) { background: #FF5F57; }
+  .shot-bar i:nth-child(2) { background: #FFBD2E; }
+  .shot-bar i:nth-child(3) { background: #28C840; }
+  .shot-bar .tab {
+    margin-left: 12px; font: 500 12px/1 var(--mono); color: var(--hero-sub);
+    padding: 4px 10px; border-radius: 5px; border: 1px solid var(--hero-line);
+  }
+  .shot-body { padding: 20px 22px 24px; font: 400 13.5px/1.75 var(--mono); color: var(--hero-text); }
+  .shot-body .kw { color: var(--keyword); }
+  .shot-body .fn { color: var(--func); }
+  .shot-body .st { color: var(--string); }
+  .shot-body .cm { color: var(--comment); }
+  .shot-body .ln {
+    display: block; opacity: 0;
+    animation: fadeIn .35s ease forwards;
+  }
+  @media (prefers-reduced-motion: reduce) { .shot-body .ln { opacity: 1; animation: none; } }
+  .shot-body .ln:nth-child(1)  { animation-delay: .1s; }
+  .shot-body .ln:nth-child(2)  { animation-delay: .3s; }
+  .shot-body .ln:nth-child(3)  { animation-delay: .5s; }
+  .shot-body .ln:nth-child(4)  { animation-delay: .7s; }
+  .shot-body .ln:nth-child(5)  { animation-delay: .9s; }
+  .shot-body .ln:nth-child(6)  { animation-delay: 1.1s; }
+  .shot-body .ln:nth-child(7)  { animation-delay: 1.3s; }
+  .shot-body .ln:nth-child(8)  { animation-delay: 1.5s; }
+  .shot-body .ln:nth-child(9)  { animation-delay: 1.7s; }
+  .shot-body .ln:nth-child(10) { animation-delay: 1.9s; }
+  .shot-body .ln:nth-child(11) { animation-delay: 2.1s; }
+  .shot-body .ln:nth-child(12) { animation-delay: 2.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Стикер */
+  .sticker {
+    position: absolute; top: -48px; right: -18px; z-index: 3; width: min-content;
+    padding: 18px 16px 14px; text-decoration: none; color: #4a3d00;
+    background: #fff3b5; border-radius: 3px 3px 14px 3px;
+    box-shadow: 0 14px 26px -14px rgba(90, 70, 0, .5), 0 2px 4px rgba(90, 70, 0, .1);
+    transform: rotate(3.5deg); transition: transform .25s ease;
+    font: 600 20px/1.15 "Caveat", "Segoe Print", cursive;
+  }
+  .sticker::before {
+    content: ""; position: absolute; top: -11px; left: 50%; width: 86px; height: 24px;
+    transform: translateX(-50%) rotate(-4deg);
+    background: rgba(255,255,255,.55); border: 1px solid rgba(160,140,60,.18); border-radius: 2px;
+  }
+  .sticker:hover { transform: rotate(0deg) translateY(-3px); }
+  .sticker b { display: block; white-space: nowrap; font-size: 23px; font-weight: 700; margin-bottom: 4px; }
+  .sticker .star { color: #e0a100; }
+  .sticker .gh { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .sticker .go { display: block; margin-top: 6px; font-size: 21px; font-weight: 700; }
+
+  /* ---------- Разделы ---------- */
+  section.part { padding: 80px 0; border-top: 1px solid var(--line); }
+  section.alt { background: var(--bg-alt); }
+
+  .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; list-style: none; margin: 0; padding: 0; }
+  .features li {
+    padding: 28px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--bg-card);
+    transition: border-color .2s;
+  }
+  .features li:hover { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .features .ico { font-size: 28px; margin-bottom: 14px; }
+  .features h3 { font: 600 18px/1.3 var(--body); margin: 0 0 8px; }
+  .features p { margin: 0; color: var(--ink-soft); font-size: 16px; }
+
+  .steps { counter-reset: step; list-style: none; margin: 0; padding: 0; display: grid; gap: 30px; max-width: 760px; }
+  .steps > li { counter-increment: step; display: grid; grid-template-columns: 56px 1fr; }
+  .steps > li::before { content: counter(step); font: 800 32px/1 var(--display); color: var(--accent); }
+  .steps h3 { font: 600 19px/1.3 var(--body); margin: 2px 0 8px; }
+  .steps p { margin: 0 0 12px; color: var(--ink-soft); }
+  .cmd {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--hero-bg); border: 1px solid var(--hero-line);
+    color: var(--hero-text); font: 400 14px/1.5 var(--mono);
+    padding: 12px 14px 12px 18px; border-radius: 10px; margin: 0 0 10px; overflow-x: auto;
+  }
+  .cmd code { flex: 1; white-space: pre; }
+  .cmd button {
+    flex: none; font: 500 12px/1 var(--body); color: var(--ink-soft);
+    background: transparent; border: 1px solid var(--hero-line); border-radius: 6px;
+    padding: 6px 10px; cursor: pointer; transition: color .15s, border-color .15s;
+  }
+  .cmd button:hover { color: var(--ink); border-color: var(--ink-soft); }
+  .note { color: var(--ink-soft); font-size: 16px; max-width: 48em; }
+  .note a { color: var(--accent); }
+
+  /* ---------- Скриншоты ---------- */
+  .screenshots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 8px; }
+  .screenshots img {
+    width: 100%; border-radius: 10px; border: 1px solid var(--line);
+    display: block; transition: transform .2s, border-color .2s;
+  }
+  .screenshots img:hover { transform: scale(1.02); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .screenshots figcaption { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+
+  /* ---------- Needs ---------- */
+  .needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
+  .needs-item {
+    padding: 24px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-card);
+  }
+  .needs-item dt { font-weight: 600; margin-bottom: 6px; font-size: 17px; }
+  .needs-item dd { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+  footer { padding: 40px 0 56px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-soft); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: center; }
+  footer a { color: var(--ink-soft); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 36px; }
+    .sticker { right: 8px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    .wrap { padding: 0 20px; }
+    .top nav a:not(.gh) { display: none; }
+    .features, .needs { grid-template-columns: 1fr; }
+    .steps > li { grid-template-columns: 40px 1fr; }
+    .btn, .btn-ghost { width: 100%; justify-content: center; }
+    .sticker { position: relative; top: auto; right: auto; display: block; margin: 28px 0 -16px auto; transform: rotate(1.5deg); }
+    .screenshots { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="wrap top">
+    <a class="mark" href="#top"><span>D</span>FI</a>
+    <nav aria-label="Разделы">
+      <a href="#features">Что умеет</a>
+      <a href="#install">Установка</a>
+      <a href="#needs">Что нужно</a>
+      <a class="gh" href="https://github.com/KotovDima1C/DFI">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <section class="hero">
+    <div>
+      <h1>Элемент формы&nbsp;1С — один вызов</h1>
+      <p class="lede">DFI — библиотека для программного создания элементов управляемых форм. Вместо десятка строк на каждое поле — один вызов, и всё готово.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/KotovDima1C/DFI/releases/latest">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Скачать ModuleDFI.bsl
+        </a>
+        <a class="btn-ghost" href="https://github.com/KotovDima1C/DFI">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          GitHub
+        </a>
+        <small>1С:Предприятие 8.3+<br>бесплатно, LGPL</small>
+      </div>
+    </div>
+    <div class="shot-zone">
+      <a class="sticker" href="https://github.com/KotovDima1C/DFI">
+        <b>Понравился проект?</b>
+        Поставь, пожалуйста, <span class="star">★</span> на <span class="gh">GitHub</span>
+        <span class="go">Спасибо! <span style="font-family:'Segoe UI Emoji','Apple Color Emoji',sans-serif">❤️</span></span>
+      </a>
+      <div class="shot" role="img" aria-label="Пример кода DFI: создание формы 1С несколькими вызовами">
+        <div class="shot-bar">
+          <i></i><i></i><i></i>
+          <span class="tab">ПриСозданииНаСервере</span>
+        </div>
+        <div class="shot-body">
+          <span class="ln"><span class="cm">// Реквизиты</span></span>
+          <span class="ln"><span class="kw">Рекв</span> = <span class="fn">ДФИ</span>.<span class="fn">ОписаниеТипаСтрока</span>(<span class="st">100</span>);</span>
+          <span class="ln"><span class="fn">ДФИ</span>.<span class="fn">СоздатьРеквизит</span>(ЭтотОбъект, <span class="st">"Комментарий"</span>, Рекв);</span>
+          <span class="ln">&nbsp;</span>
+          <span class="ln"><span class="cm">// Группа и поля</span></span>
+          <span class="ln"><span class="fn">ДФИ</span>.<span class="fn">СздГруппаОбычная</span>(ЭтотОбъект,</span>
+          <span class="ln">&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"ГруппаДоп"</span>, Неопределено, <span class="st">"Дополнительно"</span>, <span class="st">1</span>);</span>
+          <span class="ln"><span class="fn">ДФИ</span>.<span class="fn">СздПоле</span>(ЭтотОбъект, <span class="st">"ПолеКоммент"</span>,</span>
+          <span class="ln">&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"ГруппаДоп"</span>, <span class="st">"Комментарий"</span>, <span class="st">1</span>);</span>
+          <span class="ln">&nbsp;</span>
+          <span class="ln"><span class="cm">// Команда и кнопка</span></span>
+          <span class="ln"><span class="fn">ДФИ</span>.<span class="fn">СоздатьКоманду</span>(ЭтотОбъект,</span>
+          <span class="ln">&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Проверить"</span>, <span class="st">"Проверить"</span>, <span class="st">"ПроверитьДанные"</span>);</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part" id="features">
+    <h2>Что умеет</h2>
+    <ul class="features">
+      <li>
+        <div class="ico">🧩</div>
+        <h3>Один вызов — один элемент</h3>
+        <p>Поле, флажок, гиперссылка, кнопка или декорация создаются одной строкой. Имя, родитель, данные и порядок — в параметрах.</p>
+      </li>
+      <li>
+        <div class="ico">📋</div>
+        <h3>Таблицы и динамические списки</h3>
+        <p>Таблица значений, динамический список по основной таблице или произвольному запросу — с колонками и командной панелью.</p>
+      </li>
+      <li>
+        <div class="ico">🗂</div>
+        <h3>Группы, страницы, вкладки</h3>
+        <p>Горизонтальные и вертикальные группы, группы страниц с обработчиком смены — структура формы любой вложенности.</p>
+      </li>
+      <li>
+        <div class="ico">⚙️</div>
+        <h3>Свойства и события в той же строке</h3>
+        <p>Структура свойств передаётся прямо в вызов создания. Или отдельными функциями — для уже созданных элементов.</p>
+      </li>
+      <li>
+        <div class="ico">🔁</div>
+        <h3>Идемпотентность</h3>
+        <p>Повторный вызов с тем же именем и типом ничего не сломает. Если тип изменился — исключение с описанием расхождения.</p>
+      </li>
+      <li>
+        <div class="ico">📦</div>
+        <h3>Один файл, без зависимостей</h3>
+        <p>Вся библиотека — один общий модуль BSL. Скопировал, подключил, вызываешь. Платформа 1С 8.3.14 и выше.</p>
+      </li>
+    </ul>
+
+    <div style="margin-top: 56px;">
+      <h2>Как выглядит результат</h2>
+      <div class="screenshots">
+        <figure style="margin:0">
+          <img src="../images/01-quick-start.jpg" alt="Быстрый старт: группа с двумя полями и кнопкой" loading="lazy" width="600" height="300">
+          <figcaption>Быстрый старт — группа, поля, кнопка</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="../images/07-dynamic-list.jpg" alt="Динамический список с колонками" loading="lazy" width="600" height="300">
+          <figcaption>Динамический список одним вызовом</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="../images/03-groups-and-pages.jpg" alt="Группы и вкладки" loading="lazy" width="600" height="300">
+          <figcaption>Группы и страницы (вкладки)</figcaption>
+        </figure>
+        <figure style="margin:0">
+          <img src="../images/10-dropdown-and-switch.jpg" alt="Выпадающий список и переключатель" loading="lazy" width="600" height="300">
+          <figcaption>Выпадающий список и переключатель</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="part alt" id="install">
+    <div class="wrap">
+      <h2>Установка</h2>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>Скачайте ModuleDFI.bsl</h3>
+            <p>Файл лежит на странице <a href="https://github.com/KotovDima1C/DFI/releases/latest">последнего релиза</a> на GitHub.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Создайте общий модуль в конфигурации</h3>
+            <p>Например, с именем <code style="font-family:var(--mono);font-size:.9em">ДФИ</code>. Включите флажок «Сервер».</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Скопируйте содержимое файла в модуль</h3>
+            <p>Вызывайте функции из <code style="font-family:var(--mono);font-size:.9em">ПриСозданииНаСервере</code> нужных форм:</p>
+            <div class="cmd"><code>ДФИ.СздПоле(ЭтотОбъект, "ПолеКоммент", "Шапка", "Комментарий", 1);</code><button type="button" data-copy>Копировать</button></div>
+          </div>
+        </li>
+      </ol>
+      <p class="note">
+        Текущую версию библиотеки возвращает функция <code style="font-family:var(--mono);font-size:.9em">ДФИ.ВерсияБиблиотеки()</code>.
+        Подробное описание всех функций и параметров — в комментариях к коду и на <a href="https://infostart.ru/1c/articles/1284403/">Инфостарт</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="part" id="needs">
+    <h2>Что нужно</h2>
+    <dl class="needs">
+      <div class="needs-item">
+        <dt>1С:Предприятие 8.3.14+</dt>
+        <dd>Поддерживаются управляемые формы. Версия платформы 8.3.14 или выше.</dd>
+      </div>
+      <div class="needs-item">
+        <dt>Управляемое приложение</dt>
+        <dd>Любая конфигурация с управляемыми формами — типовая, отраслевая или своя.</dd>
+      </div>
+      <div class="needs-item">
+        <dt>Больше ничего</dt>
+        <dd>Вся библиотека — один общий модуль BSL. Никаких внешних зависимостей.</dd>
+      </div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div>DFI · Дмитрий Котов · LGPL 2.1</div>
+      <div class="badges">
+        <a href="https://t.me/top_1c"><img alt="1С Заметки" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Ft.me%2Ftop_1c&search=tgme_page_extra%22%3E(%5B%5Cd%20%5D%2B)%20subscribers&replace=%241&label=1%D0%A1%20%D0%97%D0%B0%D0%BC%D0%B5%D1%82%D0%BA%D0%B8&logo=telegram&color=26A5E4&style=badge" loading="lazy"></a>
+        <a href="https://github.com/KotovDima1C/DFI/releases"><img alt="GitHub releases" src="https://img.shields.io/github/v/release/KotovDima1C/DFI?include_prereleases&label=release&style=badge" loading="lazy"></a>
+        <a href="https://github.com/KotovDima1C/DFI/blob/master/LICENSE"><img alt="License LGPL" src="https://img.shields.io/github/license/KotovDima1C/DFI?style=badge" loading="lazy"></a>
+      </div>
+    </div>
+    <span>
+      <a href="https://github.com/KotovDima1C/DFI">GitHub</a> ·
+      <a href="https://t.me/top_1c">Telegram-канал</a> ·
+      <a href="https://infostart.ru/1c/articles/1284403/">Инфостарт</a> ·
+      <a href="https://kotov.top">kotov.top</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const topbar = document.getElementById("topbar");
+  const links = [...topbar.querySelectorAll('nav a[href^="#"]')];
+  const sections = links.map(a => document.querySelector(a.getAttribute("href")));
+  let picked = null;
+  links.forEach((a, i) => a.addEventListener("click", () => { picked = sections[i]; requestAnimationFrame(spy); }));
+  for (const ev of ["wheel", "touchstart", "keydown", "mousedown"])
+    addEventListener(ev, e => { if (!e.target.closest?.(".top nav")) picked = null; }, { passive: true });
+
+  function spy() {
+    topbar.classList.toggle("scrolled", scrollY > 4);
+    let current = null;
+    for (const sec of sections) if (sec.getBoundingClientRect().top <= 120) current = sec;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) current = sections[sections.length - 1];
+    if (picked) current = picked;
+    links.forEach((a, i) => {
+      const on = sections[i] === current;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+  addEventListener("scroll", spy, { passive: true });
+  addEventListener("resize", spy);
+  spy();
+
+  document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = "Скопировано"; }
+    catch { b.textContent = "Не вышло"; }
+    setTimeout(() => (b.textContent = "Копировать"), 1500);
+  }));
+})();
+</script>
+</body>
+</html>
